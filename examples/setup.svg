@@ -1,0 +1,101 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="1160" height="650" viewBox="0 0 1160 650" role="img" aria-labelledby="document-title">
+  <title id="document-title">Tracer observation setup</title>
+  <metadata>experimental-setup-roadmap 1.0.0</metadata>
+  <g id="layer-regions" inkscape:groupmode="layer" inkscape:label="Canvas and regions">
+    <rect x="0" y="0" width="1160" height="650" fill="#ffffff" />
+    <g id="frame-bench" data-evidence="bench">
+      <rect x="296" y="117" width="620" height="431" rx="10" fill="#eef4f7" stroke="#b5c4d0" stroke-width="1" />
+      <text x="311" y="140" font-size="14" fill="#344f68" font-family="DejaVu Sans, Noto Sans, sans-serif" font-weight="700">Measurement bench</text>
+    </g>
+  </g>
+  <g id="layer-connections" inkscape:groupmode="layer" inkscape:label="Connections and dependencies">
+    <g id="connection-feed-to-pump" data-evidence="feedpath" data-kind="material" data-source="feed/feed" data-target="pump/in" data-direction="forward">
+      <polyline points="235,267 257,267 290.5,267 324,267 346,267" fill="none" stroke="#176951" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+      <polygon points="346,267 334.8,271.816 334.8,262.184" fill="#176951" />
+    </g>
+    <g id="connection-pump-to-cell" data-evidence="feedpath" data-kind="material" data-source="pump/out" data-target="cell/in" data-direction="forward">
+      <polyline points="536,267 558,267 600.5,267 643,267 665,267" fill="none" stroke="#176951" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+      <polygon points="665,267 653.8,271.816 653.8,262.184" fill="#176951" />
+    </g>
+    <g id="connection-cell-to-tray" data-evidence="drainpath" data-kind="material" data-source="cell/drain" data-target="tray/in" data-direction="forward">
+      <polyline points="857,267 879,267 904.5,267 930,267 952,267" fill="none" stroke="#176951" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+      <polygon points="952,267 940.8,271.816 940.8,262.184" fill="#176951" />
+    </g>
+    <g id="connection-cell-to-readout" data-evidence="monitor" data-kind="signal" data-source="cell/signal" data-target="reader/signal" data-direction="forward">
+      <path d="M761,304 L761,306 M761,311 L761,313 M761,318 L761,320 M761,325 L761,326 L761,327 M761,332 L761,334 M761,339 L761,341 M761,346 L761,348 M761,353 L761,355 M761,360 L761,362 M761,367 L761,369 M761,374 L761,376 M761,381 L761,383 M761,388 L761,390 M761,395 L761,397 M761,402 L761,404" data-dash-pattern="2 5" fill="none" stroke="#345d9a" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" />
+      <polygon points="761,409 756.27,398 765.73,398" fill="#345d9a" />
+    </g>
+  </g>
+  <g id="layer-components" inkscape:groupmode="layer" inkscape:label="Editable components">
+    <g id="component-feed" data-evidence="feedpath" data-kind="reservoir">
+      <rect x="67.0" y="230.0" width="168" height="74" rx="6" fill="#e6f2f8" stroke="#236589" stroke-width="1.7" />
+      <text x="151" y="272.0" font-size="15" fill="#172c41" font-family="DejaVu Sans, Noto Sans, sans-serif" text-anchor="middle" font-weight="700">Feed vessel</text>
+    </g>
+    <g id="component-pump" data-evidence="feedpath" data-kind="pump">
+      <rect x="346.0" y="230.0" width="190" height="74" rx="10" fill="#e5f4ea" stroke="#217058" stroke-width="1.7" />
+      <text x="441" y="272.0" font-size="15" fill="#172c41" font-family="DejaVu Sans, Noto Sans, sans-serif" text-anchor="middle" font-weight="700">Metering pump</text>
+    </g>
+    <g id="component-cell" data-evidence="feedpath drainpath monitor" data-kind="vessel">
+      <rect x="665.0" y="230.0" width="192" height="74" rx="20" fill="#e6f2f8" stroke="#236589" stroke-width="1.7" />
+      <text x="761" y="272.0" font-size="15" fill="#172c41" font-family="DejaVu Sans, Noto Sans, sans-serif" text-anchor="middle" font-weight="700">Observation cell</text>
+    </g>
+    <g id="component-reader" data-evidence="monitor" data-kind="sensor">
+      <rect x="665.0" y="409.0" width="192" height="74" rx="8" fill="#edeaf7" stroke="#635190" stroke-width="1.7" />
+      <text x="761" y="451.0" font-size="15" fill="#172c41" font-family="DejaVu Sans, Noto Sans, sans-serif" text-anchor="middle" font-weight="700">Readout</text>
+    </g>
+    <g id="component-tray" data-evidence="drainpath" data-kind="sink">
+      <rect x="952.0" y="230.0" width="158" height="74" rx="16" fill="#f2eee9" stroke="#756456" stroke-width="1.7" />
+      <text x="1031" y="272.0" font-size="15" fill="#172c41" font-family="DejaVu Sans, Noto Sans, sans-serif" text-anchor="middle" font-weight="700">Collection tray</text>
+    </g>
+  </g>
+  <g id="layer-ports" inkscape:groupmode="layer" inkscape:label="Ports and interfaces">
+    <g id="port-feed--feed" data-evidence="feedpath" data-role="out">
+      <circle cx="235.0" cy="267.0" r="3.6" fill="#ffffff" stroke="#465970" stroke-width="1.1" />
+    </g>
+    <g id="port-pump--in" data-evidence="feedpath" data-role="in">
+      <circle cx="346.0" cy="267.0" r="3.6" fill="#ffffff" stroke="#465970" stroke-width="1.1" />
+    </g>
+    <g id="port-pump--out" data-evidence="feedpath" data-role="out">
+      <circle cx="536.0" cy="267.0" r="3.6" fill="#ffffff" stroke="#465970" stroke-width="1.1" />
+    </g>
+    <g id="port-cell--in" data-evidence="feedpath drainpath monitor" data-role="in">
+      <circle cx="665.0" cy="267.0" r="3.6" fill="#ffffff" stroke="#465970" stroke-width="1.1" />
+    </g>
+    <g id="port-cell--drain" data-evidence="feedpath drainpath monitor" data-role="out">
+      <circle cx="857.0" cy="267.0" r="3.6" fill="#ffffff" stroke="#465970" stroke-width="1.1" />
+    </g>
+    <g id="port-cell--signal" data-evidence="feedpath drainpath monitor" data-role="out">
+      <circle cx="761.0" cy="304.0" r="3.6" fill="#ffffff" stroke="#465970" stroke-width="1.1" />
+    </g>
+    <g id="port-reader--signal" data-evidence="monitor" data-role="in">
+      <circle cx="761.0" cy="409.0" r="3.6" fill="#ffffff" stroke="#465970" stroke-width="1.1" />
+    </g>
+    <g id="port-tray--in" data-evidence="drainpath" data-role="in">
+      <circle cx="952.0" cy="267.0" r="3.6" fill="#ffffff" stroke="#465970" stroke-width="1.1" />
+    </g>
+  </g>
+  <g id="layer-text" inkscape:groupmode="layer" inkscape:label="Labels and key">
+    <text x="30" y="45" font-size="29" fill="#172c41" font-family="DejaVu Sans, Noto Sans, sans-serif" font-weight="700">Tracer observation setup</text>
+    <text x="30" y="70" font-size="14" fill="#4a6379" font-family="DejaVu Sans, Noto Sans, sans-serif">Synthetic example • source-linked equipment and ports</text>
+    <g id="connection-label-feed-to-pump" data-evidence="feedpath">
+      <rect x="242.01" y="238" width="95.98" height="18" rx="4" fill="#ffffff" />
+      <text x="290" y="251" font-size="13" fill="#176951" font-family="DejaVu Sans, Noto Sans, sans-serif" text-anchor="middle">Tracer feed</text>
+    </g>
+    <g id="connection-label-cell-to-tray" data-evidence="drainpath">
+      <rect x="874.8" y="236" width="48.4" height="18" rx="4" fill="#ffffff" />
+      <text x="899" y="249" font-size="13" fill="#176951" font-family="DejaVu Sans, Noto Sans, sans-serif" text-anchor="middle">Drain</text>
+    </g>
+    <g id="connection-label-cell-to-readout" data-evidence="monitor">
+      <rect x="784.385" y="351" width="99.23" height="18" rx="4" fill="#ffffff" />
+      <text x="834" y="364" font-size="13" fill="#345d9a" font-family="DejaVu Sans, Noto Sans, sans-serif" text-anchor="middle">Measurement</text>
+    </g>
+    <text x="30" y="586" font-size="14" fill="#172c41" font-family="DejaVu Sans, Noto Sans, sans-serif" font-weight="700">Connection key</text>
+    <polyline points="30,605 62,605" fill="none" stroke="#176951" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+    <polygon points="62,605 50.8,609.816 50.8,600.184" fill="#176951" />
+    <text x="72" y="609" font-size="12" fill="#172c41" font-family="DejaVu Sans, Noto Sans, sans-serif">Material flow</text>
+    <path d="M177.16,605 L179.16,605 M184.16,605 L186.16,605 M191.16,605 L193.16,605 M198.16,605 L200.16,605 M205.16,605 L207.16,605" data-dash-pattern="2 5" fill="none" stroke="#345d9a" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" />
+    <polygon points="209.16,605 198.16,609.73 198.16,600.27" fill="#345d9a" />
+    <text x="219.16" y="609" font-size="12" fill="#172c41" font-family="DejaVu Sans, Noto Sans, sans-serif">Measurement / control</text>
+  </g>
+</svg>

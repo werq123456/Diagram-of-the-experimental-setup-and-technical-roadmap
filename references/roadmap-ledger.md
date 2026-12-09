@@ -1,0 +1,49 @@
+# Roadmap ledger
+
+```bash
+python scripts/roadmap.py example.json figure.svg --report figure-evidence.json
+```
+
+The ledger represents supported items and their graphic placement. Sources are declared once and referred to by stable IDs. Consult [the synthetic apparatus ledger](../examples/setup.json) for a complete file. Use simple unique ASCII IDs such as `chamber-2`. Labels may use Unicode and explicit newlines.
+
+| Key | Contract |
+|---|---|
+| `mode` | `apparatus` or `workflow`. |
+| `input_id`, `title`, `subtitle` | Input identity, visible title and optional subtitle. |
+| `canvas` | `[width,height]` in CSS pixels from the top-left origin. |
+| `sources` | `[{id,file,locator,version?,notes?}]`. Keep exact source locators and known version/checksum. |
+| `frames` | Optional `[{id,label,box:[x,y,w,h],fill?,evidence:[…]}]`. Drawn underneath the components. Work for physical regions or roadmap stages. |
+| `components` | `[{id,label,kind,at:[cx,cy] or grid:[col,row],size:[w,h]?,frame?,detail?,step?,ports?,evidence:[…],uncertainty?}]`. Layout defaults to `grid_origin:[160,175]` and `grid_pitch:[250,128]`. |
+| `ports` | Optional list on each component with `id`, `side` (`left/right/top/bottom`), `offset` (0..1 along a side, default 0.5), `role` (`in/out/both`), and optional `kind`, `label`, `evidence`. Use source-described labels. Port positions are graphic hints, unless the source establishes exact positions. |
+| `connections` | `[{id,from,to,kind,direction,via?,label_at?,label?,condition?,recycle?,evidence:[…],uncertainty?}]`. Endpoints are either ["component","port"] or a component ID. Use explicit ports for apparatus flows except diagram junctions or documented unknown ports. Directions are `forward`, `both`, `none`. `via` is a list of interior polyline waypoints from source to destination. |
+| `legend_at`, `legend_title`, `flow_labels` | Optional key origin/title and local wording. The key uses the actual line and arrow styles in the SVG. `legend:false` is available for a separately composed key. |
+
+Component kinds are `reservoir`, `vessel`, `pump`, `valve`, `sensor`, `controller`, `device`, `source`, `sink`, `junction`, `input`, `step`, `decision`, `milestone`, and `output`. Kind and label are separate fields. The editable glyphs communicate function or process role; use native detail geometry for fidelity beyond these glyphs. An unknown item can use the generic device/step kind, an uncertainty field and the source's actual wording.
+
+| Connection | Style and use |
+|---|---|
+| `material` | Green solid stroke. Connects a source-described material feed, branch, drain or return. |
+| `power` | Orange long dash. Electrical power or energy. |
+| `signal` | Blue dotted stroke. Measurement, control or data. |
+| `assembly` | Neutral solid link without arrow. Physical association only. |
+| `sequence` | Navy solid arrow. Process order when `direction` is `forward`. |
+| `dependency` | Purple dashed line. Workflow prerequisite or dependence. |
+| `uncertain` | Neutral dotted line without arrow. The relationship or direction is unresolved. Explain it in the ledger. |
+
+An explicit `junction` draws a dot, while a visual crossing never creates a connection. For a return path or simultaneous crossing use `via` points, reserving enough space for the destination arrow. A branch leaving a documented decision should have the original condition as `condition` or a visible `label`. Set `recycle:true` on documented return flows. Make optional `step` values unique and preserve the source numbering. For a workflow lacking true ports, component IDs are sufficient. For instance:
+
+```json
+{
+  "id": "quality-feedback",
+  "from": "review",
+  "to": "prepare",
+  "kind": "sequence",
+  "direction": "forward",
+  "condition": "Revision required",
+  "recycle": true,
+  "via": [[850, 420], [175, 420]],
+  "evidence": ["workorder-gate"]
+}
+```
+
+The report retains every source, frame, component and connection, including the actual rendered polylines and warnings. SVG includes `frame-ID`, `component-ID`, `port-COMPONENT--PORT` and `connection-ID` with source links. Check that allowed port roles match flow direction, all numbered nodes align with the source, true junctions are visually distinct, no route runs through an unrelated component, and text and legends fit the final display.

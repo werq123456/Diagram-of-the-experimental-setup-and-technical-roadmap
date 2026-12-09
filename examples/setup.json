@@ -1,0 +1,282 @@
+{
+  "mode": "apparatus",
+  "input_id": "synthetic-bench-v1",
+  "title": "Tracer observation setup",
+  "subtitle": "Synthetic example • source-linked equipment and ports",
+  "canvas": [
+    1160,
+    650
+  ],
+  "sources": [
+    {
+      "id": "bench",
+      "file": "examples/input.md",
+      "locator": "item 4",
+      "version": "synthetic 1"
+    },
+    {
+      "id": "feedpath",
+      "file": "examples/input.md",
+      "locator": "item 1",
+      "version": "synthetic 1"
+    },
+    {
+      "id": "drainpath",
+      "file": "examples/input.md",
+      "locator": "item 2",
+      "version": "synthetic 1"
+    },
+    {
+      "id": "monitor",
+      "file": "examples/input.md",
+      "locator": "item 3",
+      "version": "synthetic 1"
+    }
+  ],
+  "frames": [
+    {
+      "id": "bench",
+      "label": "Measurement bench",
+      "box": [
+        296,
+        117,
+        620,
+        431
+      ],
+      "fill": "#eef4f7",
+      "evidence": [
+        "bench"
+      ]
+    }
+  ],
+  "components": [
+    {
+      "id": "feed",
+      "label": "Feed vessel",
+      "kind": "reservoir",
+      "at": [
+        151,
+        267
+      ],
+      "size": [
+        168,
+        74
+      ],
+      "ports": [
+        {
+          "id": "feed",
+          "side": "right",
+          "role": "out",
+          "kind": "material"
+        }
+      ],
+      "evidence": [
+        "feedpath"
+      ]
+    },
+    {
+      "id": "pump",
+      "label": "Metering pump",
+      "kind": "pump",
+      "at": [
+        441,
+        267
+      ],
+      "size": [
+        190,
+        74
+      ],
+      "frame": "bench",
+      "ports": [
+        {
+          "id": "in",
+          "side": "left",
+          "role": "in",
+          "kind": "material"
+        },
+        {
+          "id": "out",
+          "side": "right",
+          "role": "out",
+          "kind": "material"
+        }
+      ],
+      "evidence": [
+        "feedpath"
+      ]
+    },
+    {
+      "id": "cell",
+      "label": "Observation cell",
+      "kind": "vessel",
+      "at": [
+        761,
+        267
+      ],
+      "size": [
+        192,
+        74
+      ],
+      "frame": "bench",
+      "ports": [
+        {
+          "id": "in",
+          "side": "left",
+          "role": "in",
+          "kind": "material"
+        },
+        {
+          "id": "drain",
+          "side": "right",
+          "role": "out",
+          "kind": "material"
+        },
+        {
+          "id": "signal",
+          "side": "bottom",
+          "role": "out",
+          "kind": "signal"
+        }
+      ],
+      "evidence": [
+        "feedpath",
+        "drainpath",
+        "monitor"
+      ]
+    },
+    {
+      "id": "reader",
+      "label": "Readout",
+      "kind": "sensor",
+      "at": [
+        761,
+        446
+      ],
+      "size": [
+        192,
+        74
+      ],
+      "frame": "bench",
+      "ports": [
+        {
+          "id": "signal",
+          "side": "top",
+          "role": "in",
+          "kind": "signal"
+        }
+      ],
+      "evidence": [
+        "monitor"
+      ]
+    },
+    {
+      "id": "tray",
+      "label": "Collection tray",
+      "kind": "sink",
+      "at": [
+        1031,
+        267
+      ],
+      "size": [
+        158,
+        74
+      ],
+      "ports": [
+        {
+          "id": "in",
+          "side": "left",
+          "role": "in",
+          "kind": "material"
+        }
+      ],
+      "evidence": [
+        "drainpath"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "feed-to-pump",
+      "from": [
+        "feed",
+        "feed"
+      ],
+      "to": [
+        "pump",
+        "in"
+      ],
+      "kind": "material",
+      "direction": "forward",
+      "label": "Tracer feed",
+      "label_at": [
+        290,
+        251
+      ],
+      "evidence": [
+        "feedpath"
+      ]
+    },
+    {
+      "id": "pump-to-cell",
+      "from": [
+        "pump",
+        "out"
+      ],
+      "to": [
+        "cell",
+        "in"
+      ],
+      "kind": "material",
+      "direction": "forward",
+      "evidence": [
+        "feedpath"
+      ]
+    },
+    {
+      "id": "cell-to-tray",
+      "from": [
+        "cell",
+        "drain"
+      ],
+      "to": [
+        "tray",
+        "in"
+      ],
+      "kind": "material",
+      "direction": "forward",
+      "label": "Drain",
+      "label_at": [
+        899,
+        249
+      ],
+      "evidence": [
+        "drainpath"
+      ]
+    },
+    {
+      "id": "cell-to-readout",
+      "from": [
+        "cell",
+        "signal"
+      ],
+      "to": [
+        "reader",
+        "signal"
+      ],
+      "kind": "signal",
+      "direction": "forward",
+      "label": "Measurement",
+      "label_at": [
+        834,
+        364
+      ],
+      "evidence": [
+        "monitor"
+      ]
+    }
+  ],
+  "legend_at": [
+    30,
+    586
+  ]
+}
