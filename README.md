@@ -21,4 +21,4 @@ The demonstration is synthetic. The same helpers can be run on a different sourc
 
 ## Limitations and maintenance
 
-Source interpretation, exact equipment illustration and final visual quality remain the Agent's responsibility. The ledger provides straight and orthogonal routing; edit waypoints to separate dense flows. Use native tools for multi-page, richly typeset or exact mechanical drawings. Version 1.0.0. The standalone artifact and chart helpers use the same verified export and table routines as the companion Biological Mechanism and Pathway Mapping repository. This repository includes its own copies and can run offline. Regenerate `examples/setup.svg` after changes to its ledger or the renderer.
+Source interpretation, exact equipment illustration and final visual quality remain the Agent's responsibility. Version 1.1.0 renders clear unconnected crossovers with a gap and reports incidental contacts and overlapping routes. Edit waypoints to separate dense flows. Use native tools for multi-page, richly typeset or exact mechanical drawings. The bundled helpers run offline. Regenerate `examples/setup.svg` after changes to its ledger or the renderer.

@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="1160" height="650" viewBox="0 0 1160 650" role="img" aria-labelledby="document-title">
   <title id="document-title">Tracer observation setup</title>
-  <metadata>experimental-setup-roadmap 1.0.0</metadata>
+  <metadata>experimental-setup-roadmap 1.1.0</metadata>
   <g id="layer-regions" inkscape:groupmode="layer" inkscape:label="Canvas and regions">
     <rect x="0" y="0" width="1160" height="650" fill="#ffffff" />
     <g id="frame-bench" data-evidence="bench">

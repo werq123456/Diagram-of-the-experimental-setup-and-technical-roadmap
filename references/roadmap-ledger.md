@@ -30,7 +30,7 @@ Component kinds are `reservoir`, `vessel`, `pump`, `valve`, `sensor`, `controlle
 | `dependency` | Purple dashed line. Workflow prerequisite or dependence. |
 | `uncertain` | Neutral dotted line without arrow. The relationship or direction is unresolved. Explain it in the ledger. |
 
-An explicit `junction` draws a dot, while a visual crossing never creates a connection. For a return path or simultaneous crossing use `via` points, reserving enough space for the destination arrow. A branch leaving a documented decision should have the original condition as `condition` or a visible `label`. Set `recycle:true` on documented return flows. Make optional `step` values unique and preserve the source numbering. For a workflow lacking true ports, component IDs are sufficient. For instance:
+A source-defined `junction` draws a dot and adds that symbol to the key. A clear crossover has a short vector gap in one stroke and leaves both routes and their arrowheads intact. The report records each crossing or incidental touch, including those at a waypoint, in `route_contacts`. Close contacts and collinear overlaps remain visible for review. Use `via` to separate these routes or add a junction when the source supports one. A branch leaving a documented decision should have the original condition as `condition` or a visible `label`. Set `recycle:true` on documented return flows. Make optional `step` values unique and preserve the source numbering. For a workflow without named ports, the first and last waypoints select the attachment sides. Named ports retain their declared positions. For instance:
 
 ```json
 {

@@ -14,7 +14,7 @@ SVG = "http://www.w3.org/2000/svg"
 INK = "http://www.inkscape.org/namespaces/inkscape"
 ET.register_namespace("", SVG)
 ET.register_namespace("inkscape", INK)
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 FONT = "DejaVu Sans, Noto Sans, sans-serif"
 IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_.-]*\Z")
 HEX = re.compile(r"#[a-fA-F0-9]{6}\Z")
@@ -214,10 +214,125 @@ def crosses_box(start, stop, item):
     return first < last
 
 
-def crosses_line(p, q, a, b):
-    def determinant(x, y, z):
-        return (y[0]-x[0])*(z[1]-x[1]) - (y[1]-x[1])*(z[0]-x[0])
-    return determinant(p, q, a)*determinant(p, q, b) < 0 and determinant(a, b, p)*determinant(a, b, q) < 0
+EPS = 1e-7
+
+
+def subtract(a, b):
+    return a[0]-b[0], a[1]-b[1]
+
+
+def cross(a, b):
+    return a[0]*b[1]-a[1]*b[0]
+
+
+def dot(a, b):
+    return a[0]*b[0]+a[1]*b[1]
+
+
+def stroke_route(route):
+    """Remove only forward-collinear points for detecting and drawing crossings."""
+    points = []
+    for stop in route:
+        while len(points) >= 2:
+            before, vertex = points[-2:]
+            first, second = subtract(vertex, before), subtract(stop, vertex)
+            if abs(cross(first, second)) > EPS or dot(first, second) <= 0:
+                break
+            points.pop()
+        points.append(stop)
+    return points
+
+
+def meeting(a, b, c, d):
+    first, second, offset = subtract(b, a), subtract(d, c), subtract(c, a)
+    denom = cross(first, second)
+    if abs(denom) > EPS:
+        t, u = cross(offset, second)/denom, cross(offset, first)/denom
+        if -EPS <= t <= 1+EPS and -EPS <= u <= 1+EPS:
+            kind = "crossing" if EPS < t < 1-EPS and EPS < u < 1-EPS else "touch"
+            return kind, advance(a, first, t)
+    elif abs(cross(offset, first)) <= EPS:
+        length_squared = dot(first, first)
+        ends = sorted(dot(subtract(p, a), first)/length_squared for p in (c, d))
+        lo, hi = max(0, ends[0]), min(1, ends[1])
+        if hi-lo > EPS:
+            return "overlap", None
+        if hi >= lo-EPS:
+            return "touch", advance(a, first, lo)
+    return None
+
+
+def declared_junction_at(point, first, second):
+    return any(key == other_key and math.dist(point, a) < EPS and math.dist(point, b) < EPS
+               for key, a in first for other_key, b in second)
+
+
+def connection_contacts(routes, edges):
+    contacts, overlaps = [], []
+    endpoints = {key: [(endpoint_node(edges[key]["from"]), points[0]),
+                       (endpoint_node(edges[key]["to"]), points[-1])]
+                 for key, points in routes.items()}
+    ordered = list(routes.items())
+    for index, (key, route) in enumerate(ordered):
+        for other, candidate in ordered[index+1:]:
+            pair = [key, other]
+            points = []
+            for segment, (a, b) in enumerate(zip(route, route[1:])):
+                for other_segment, (c, d) in enumerate(zip(candidate, candidate[1:])):
+                    hit = meeting(a, b, c, d)
+                    if hit is None:
+                        continue
+                    kind, point = hit
+                    if kind == "overlap":
+                        if pair not in overlaps:
+                            overlaps.append(pair)
+                        continue
+                    if (declared_junction_at(point, endpoints[key], endpoints[other])
+                            or any(math.dist(point, p) < EPS for p in points)):
+                        continue
+                    points.append(point)
+                    contacts.append({"connections": pair, "point": point,
+                                     "type": kind, "first_segment": segment,
+                                     "second_segment": other_segment})
+    return contacts, overlaps
+
+
+def crossing_gaps(contacts, overlaps, routes, nodes):
+    gaps = {}
+    for contact in contacts:
+        if contact["type"] != "crossing" or contact["connections"] in overlaps:
+            continue
+        key, other_key = contact["connections"]
+        index, point = contact["first_segment"], contact["point"]
+        a, b = routes[key][index:index+2]
+        other_index = contact["second_segment"]
+        c, d = routes[other_key][other_index:other_index+2]
+        if min(math.dist(end, point) for end in (a, b, c, d)) < 14:
+            continue
+        if any(other is not contact and math.dist(point, other["point"]) < 22 for other in contacts):
+            continue
+        length = math.dist(a, b)
+        if abs(cross(subtract(b, a), subtract(d, c))) < 0.5*length*math.dist(c, d):
+            continue
+        distance = math.dist(a, point)
+        start = advance(a, subtract(b, a), (distance-7)/length)
+        stop = advance(a, subtract(b, a), (distance+7)/length)
+        if any(crosses_box(start, stop, node) for node in nodes.values()):
+            continue
+        gaps.setdefault(key, {}).setdefault(index, []).append((distance, start, stop))
+        contact["gapped_connection"] = key
+    return gaps
+
+
+def visible_strokes(route, gaps):
+    parts = []
+    current = [route[0]]
+    for index, stop in enumerate(route[1:]):
+        for _, gap_start, gap_end in sorted(gaps.get(index, [])):
+            parts.append([*current, gap_start])
+            current = [gap_end]
+        current.append(stop)
+    return [*parts, current]
 
 
 def prepare_routes(spec, nodes, edges, warnings):
@@ -240,9 +355,9 @@ def prepare_routes(spec, nodes, edges, warnings):
         require(a in nodes and b in nodes, f"{key}: unknown source or target")
         if a == b:
             require(len(item.get("via", [])) >= 2, f"{key}: self loop needs explicit waypoints")
-        start, sn = endpoint(nodes[a], a_port, nodes[b]["at"], item, "out")
-        stop, en = endpoint(nodes[b], b_port, nodes[a]["at"], item, "in")
         via = item.get("via", [])
+        start, sn = endpoint(nodes[a], a_port, via[0] if via else nodes[b]["at"], item, "out")
+        stop, en = endpoint(nodes[b], b_port, via[-1] if via else nodes[a]["at"], item, "in")
         route = [start, *map(tuple, via), stop] if via else auto_route(start, stop, sn, en)
         route = [point for i, point in enumerate(route) if i == 0 or point != route[i-1]]
         require(len(route) >= 2, f"{key}: coincident ports")
@@ -346,20 +461,38 @@ def dashed_path(route, pattern):
     return " ".join(commands)
 
 
-def draw_flow(parent, route, color, dash, weight, direction):
+def draw_flow(parent, route, color, dash, weight, direction, strokes=None):
     style = {"fill": "none", "stroke": color, "stroke_width": weight,
              "stroke_linecap": "round", "stroke_linejoin": "round"}
-    if dash:
-        svg(parent, "path", d=dashed_path(route, dash), data_dash_pattern=dash, **style)
-    else:
-        svg(parent, "polyline", points=points_attr(route), **style)
+    for body in strokes if strokes is not None else [route]:
+        if dash:
+            svg(parent, "path", d=dashed_path(body, dash), data_dash_pattern=dash, **style)
+        else:
+            svg(parent, "polyline", points=points_attr(body), **style)
     if direction in {"forward", "both"}:
         arrow(parent, route[-2], route[-1], color, weight)
     if direction == "both":
         arrow(parent, route[1], route[0], color, weight)
 
 
-def geometry(group, item, warnings):
+def junction_label(item, routes, canvas, warnings):
+    x, y = item["at"]
+    radius = min(item["size"])/2
+    extent = size_text(item["label"], 12)+8
+    candidates = [(x, y+radius+13), (x, y-radius-5),
+                  (x+radius+extent/2+7, y+4), (x-radius-extent/2-7, y+4)]
+    width, height = canvas
+    for px, py in candidates:
+        box = {"at": (px, py-4), "size": (extent, 18)}
+        if (extent/2 <= px <= width-extent/2 and 14 <= py <= height-6
+                and not any(crosses_box(a, b, box) for route in routes
+                            for a, b in zip(route, route[1:]))):
+            return px, py
+    warnings.append(f"{item['id']}: the junction label may touch a line; allow more space")
+    return candidates[0]
+
+
+def geometry(group, item, warnings, routes, canvas):
     x, y = item["at"]
     w, h = item["size"]
     kind = item["kind"]
@@ -367,7 +500,8 @@ def geometry(group, item, warnings):
     group.set("data-kind", kind)
     if kind == "junction":
         svg(group, "circle", cx=x, cy=y, r=min(w, h)/2, fill=border)
-        label(group, x, y+20, item["label"], 12, text_anchor="middle")
+        px, py = junction_label(item, routes, canvas, warnings)
+        label(group, px, py, item["label"], 12, text_anchor="middle")
         return
     dash = "4 4" if item.get("uncertainty") else None
     if kind == "decision":
@@ -402,12 +536,16 @@ def render(spec, target):
     width, height = spec["canvas"]
     warnings = []
     routes = prepare_routes(spec, nodes, edges, warnings)
-    crossovers = []
-    for i, (key, route) in enumerate(routes.items()):
-        for other, candidate in list(routes.items())[i+1:]:
-            if any(crosses_line(p, q, a, b) for p, q in zip(route, route[1:])
-                   for a, b in zip(candidate, candidate[1:])):
-                crossovers.append([key, other])
+    centerlines = {key: stroke_route(route) for key, route in routes.items()}
+    contacts, overlaps = connection_contacts(centerlines, edges)
+    gaps = crossing_gaps(contacts, overlaps, centerlines, nodes)
+    crossovers = [list(pair) for pair in dict.fromkeys(tuple(c["connections"]) for c in contacts)]
+    for first, second in overlaps:
+        warnings.append(f"{first} / {second}: overlapping strokes; separate the routes with via")
+    for contact in contacts:
+        if contact["type"] == "touch":
+            first, second = contact["connections"]
+            warnings.append(f"{first} / {second}: touch without a shared endpoint; check via or junction")
     root = ET.Element(f"{{{SVG}}}svg", {"width": str(width), "height": str(height),
                       "viewBox": f"0 0 {width} {height}", "role": "img",
                       "aria-labelledby": "document-title"})
@@ -429,7 +567,8 @@ def render(spec, target):
         group.set("data-source", edge["from"] if isinstance(edge["from"], str) else "/".join(edge["from"]))
         group.set("data-target", edge["to"] if isinstance(edge["to"], str) else "/".join(edge["to"]))
         group.set("data-direction", edge["direction"])
-        draw_flow(group, routes[key], color, dash, weight, edge["direction"])
+        strokes = visible_strokes(centerlines[key], gaps[key]) if key in gaps else None
+        draw_flow(group, routes[key], color, dash, weight, edge["direction"], strokes)
     parts = layer(root, "Editable components", "components")
     ports = layer(root, "Ports and interfaces", "ports")
     for key, item in nodes.items():
@@ -446,7 +585,7 @@ def render(spec, target):
             tw, th = other["size"]
             if abs(tx-x) < (w+tw)/2 and abs(ty-y) < (h+th)/2:
                 warnings.append(f"{key} / {other['id']}: overlapping component boxes")
-        geometry(link(parts, "component", item), item, warnings)
+        geometry(link(parts, "component", item), item, warnings, routes.values(), (width, height))
         for port in item.get("ports", []):
             pxpy, normal = point_for_port(item, port["side"], port.get("offset", 0.5))
             px, py = pxpy
@@ -504,10 +643,20 @@ def render(spec, target):
                 draw_flow(text_layer, [(x, y-4), (x+32, y-4)], color, dash, weight, direction)
                 label(text_layer, x+42, y, caption, 12)
                 x += extent
+        if any(node["kind"] == "junction" for node in nodes.values()):
+            caption = "Connected junction"
+            if x+64+size_text(caption, 12) > width-30 and x > x0:
+                x, y = x0, y+23
+            svg(text_layer, "circle", cx=x+16, cy=y-4, r=4.5, fill=SYMBOLS["junction"][1],
+                id="junction-key")
+            label(text_layer, x+42, y, caption, 12)
         if crossovers:
             y += 22
-            label(text_layer, x0, y, spec.get("crossing_note", "Crossings without a marked junction are unconnected."),
-                  11, "#4a6379")
+            note = ("A line gap marks an unconnected crossing." if gaps
+                    and all(c.get("gapped_connection") for c in contacts)
+                    else "Only documented junctions connect crossing lines.")
+            label(text_layer, x0, y, spec.get("crossing_note", note),
+                  11, "#4a6379", id="crossing-note")
         if y > height-10:
             warnings.append("Connection key exceeds the bottom margin")
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -520,7 +669,8 @@ def render(spec, target):
         "components": [{"svg_id": f"component-{v['id']}", **v} for v in nodes.values()],
         "connections": [{"svg_id": f"connection-{v['id']}", **v, "rendered_route": routes[v["id"]]}
                         for v in edges.values()],
-        "crossing_pairs_without_implicit_connections": crossovers, "warnings": warnings,
+        "crossing_pairs_without_implicit_connections": crossovers,
+        "route_contacts": contacts, "overlapping_route_pairs": overlaps, "warnings": warnings,
     }
 
 
