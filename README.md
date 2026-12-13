@@ -1,24 +1,19 @@
-# Experimental Setup and Research Workflow Diagrams
+# Experimental Setup & Technical Roadmap Diagrams (`experimental-setup-and-research-workflow`)
 
-A source-linked Agent Skill for named equipment interfaces, process order, decision paths, and editable figures. The drawing helper takes a verified ledger and builds a layered SVG, a matching key, and a map that links each component or connection to its source. Separate helpers perform narrow SVG edits, plot supplied tables and check real PDF/PNG exports.
+A pure-vector, source-grounded Skill for authoring, reconstructing, composing, and surgically editing scientific experimental setup (apparatus) diagrams, process flowcharts, multi-stage technical roadmaps, and linked quantitative data panels.
 
-## Quickstart
+## Key Capabilities
 
-Open [SKILL.md](SKILL.md) with the work order and original source files. In Harbor, inputs are under `/input` and final outputs under `/app/output`. Python 3.9+ runs the roadmap helper without packages. Install [requirements.txt](requirements.txt) for the export and chart helpers in a standalone environment. Inkscape or CairoSVG can be used when already installed for better coverage of some SVG features. The SVG source uses DejaVu Sans and a Noto fallback. Choose a font present in the target environment when required.
+1. **Fast Evidence Intake (`scripts/source_intake.py`)**: Hashes all `/input` files (SHA-256), writes concise `intake_summary.md` + `intake_report.json`, extracts page-indexed PDF text with figure/table caption detection, renders targeted PDF pages (`render-page`) or high-DPI panel crops (`crop`), summarizes CSV/TSV/XLSX sheets, and inventories supplied SVGs and renderers.
+2. **Dual-Track Pure-Vector Apparatus & Roadmap Drawing (`scripts/roadmap.py` + `references/apparatus_svg_patterns.md`)**:
+   - `roadmap.py` renders `apparatus` and `workflow` ledgers with explicit ports (`in`/`out`/`both`), 7 redundant flow encodings (`material`, `power`, `signal`, `assembly`, `sequence`, `dependency`, `uncertain`), explicit junction dots vs. short vector gap crossovers, and `route_contacts` / `overlapping_route_pairs` diagnostics.
+   - `references/apparatus_svg_patterns.md` provides zero-`<filter>` pure-vector SVG patterns for complex reactors, valves, zoom insets, crossover bridge hops, and multi-stage chevron roadmaps.
+3. **Source-Preserving Surgical SVG Edits, Multi-Panel Composition & Export (`scripts/artifact.py`)**: `inspect`, `edit-text`, `edit-attr`, `edit-batch` (canonical XML `c14n` revert proof), collision-safe `<g transform>` `compose`, and `inkscape -> rsvg-convert -> cairosvg -> pymupdf` 1-page PDF + RGB PNG `render`.
+4. **Source-Table Charts & Contract Packaging (`scripts/chart.py`, `scripts/build_result.py`)**: Editable Matplotlib SVG charts (`svg.fonttype='none'`, Okabe-Ito palette, row-level `svg_id`) and dynamic `/app/output/result.json` verification.
 
-### Demonstration with fictional equipment
-
-[Example instructions](examples/input.md) · [Example ledger](examples/setup.json) · [Example editable SVG](examples/setup.svg)
+## Dependencies & Self-Test
 
 ```bash
-python scripts/roadmap.py examples/setup.json out/setup.svg --report out/evidence.json
-python scripts/artifact.py render out/setup.svg out/setup --dpi 180 --report out/export.json
-python scripts/artifact.py edit-text out/setup.svg out/relabeled.svg \
-  --id component-reader --before "Readout" --after "Measurement display" --report out/change.json
+pip install -r requirements.txt
+python scripts/self_test.py
 ```
-
-The demonstration is synthetic. The same helpers can be run on a different source ledger. The emitted report records unresolved evidence or layout warnings for the Agent to address. Use [the ledger reference](references/roadmap-ledger.md) for structured inputs and [the recipes](references/source-and-export.md) for edit, chart and export workflows.
-
-## Limitations and maintenance
-
-Source interpretation, exact equipment illustration and final visual quality remain the Agent's responsibility. Version 1.1.0 renders clear unconnected crossovers with a gap and reports incidental contacts and overlapping routes. Edit waypoints to separate dense flows. Use native tools for multi-page, richly typeset or exact mechanical drawings. The bundled helpers run offline. Regenerate `examples/setup.svg` after changes to its ledger or the renderer.

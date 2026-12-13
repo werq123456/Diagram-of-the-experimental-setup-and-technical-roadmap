@@ -5,8 +5,8 @@
 Identify the required change from the case and preserve the exact original version. Inspect the original SVG/group IDs first. When the editable source is Office, draw.io or another native format, change the requested objects in a copy of that source with a compatible editor and export from there. When the only source is raster/PDF, disclose that fact and distinguish an editable reconstruction from a native edit.
 
 ```bash
-python scripts/artifact.py inspect original.svg --report before.json
-python scripts/artifact.py edit-text original.svg updated.svg \
+python3 "$SKILL_DIR/scripts/artifact.py" inspect original.svg --report before.json
+python3 "$SKILL_DIR/scripts/artifact.py" edit-text original.svg updated.svg \
   --id requested-group --before "Original text" --after "Updated text" --report change.json
 ```
 
@@ -17,7 +17,7 @@ The edit helper is for one exact `text` or `tspan` segment under an element ID. 
 `chart.py` draws a tidy CSV/TSV into editable SVG. Axis/group order is first-seen for categories, and numeric lines sort by x. The helper records row numbers, selected columns, series styles, units via axis labels and source SHA-256. For grouped bars use a discrete x field. For confidence limits, use source endpoints. For another interval convention, extract and label the supported endpoints or choose a case-specific plotting script. When the input is a sheet, extract from the recorded worksheet and cell range. Record any conversion, exclusion or aggregation. Verify the actual values and legend in the result.
 
 ```bash
-python scripts/chart.py table.csv chart.svg --report chart-data.json \
+python3 "$SKILL_DIR/scripts/chart.py" table.csv chart.svg --report chart-data.json \
   --kind line --x time --x-type number --y response --series group \
   --lower lower --upper upper --title "Measured response" \
   --xlabel "Time (source unit)" --ylabel "Response (source unit)"
@@ -26,7 +26,7 @@ python scripts/chart.py table.csv chart.svg --report chart-data.json \
 ## Export and final verification
 
 ```bash
-python scripts/artifact.py render updated.svg final/updated --dpi 300 \
+python3 "$SKILL_DIR/scripts/artifact.py" render updated.svg final/updated --dpi 300 \
   --report final/export.json --expect-text "Updated text"
 ```
 

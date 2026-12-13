@@ -1,7 +1,7 @@
 # Roadmap ledger
 
 ```bash
-python scripts/roadmap.py example.json figure.svg --report figure-evidence.json
+python3 "$SKILL_DIR/scripts/roadmap.py" example.json figure.svg --report figure-evidence.json
 ```
 
 The ledger represents supported items and their graphic placement. Sources are declared once and referred to by stable IDs. Consult [the synthetic apparatus ledger](../examples/setup.json) for a complete file. Use simple unique ASCII IDs such as `chamber-2`. Labels may use Unicode and explicit newlines.
