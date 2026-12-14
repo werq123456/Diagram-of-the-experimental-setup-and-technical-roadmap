@@ -1,5 +1,14 @@
 # Experimental Setup & Technical Roadmap Diagrams (`experimental-setup-and-research-workflow`)
 
+[View the synthetic SVG](examples/setup.svg) · [Inspect its inputs](examples/setup.json) · [Source mapping](references/roadmap-ledger.md#optional-table-binding-and-export)
+
+```bash
+python scripts/roadmap.py examples/setup.json preview.svg --report preview.json --export --dpi 300
+```
+
+The example reads the adjacent synthetic source tables. Keep them together. Check source_checks.cells for row provenance and export for PDF/PNG verification. Re-run after changing an input. A conflicting link must be resolved against its source.
+
+
 A pure-vector, source-grounded Skill for authoring, reconstructing, composing, and surgically editing scientific experimental setup (apparatus) diagrams, process flowcharts, multi-stage technical roadmaps, and linked quantitative data panels.
 
 ## Key Capabilities

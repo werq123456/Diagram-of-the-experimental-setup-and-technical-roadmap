@@ -9,6 +9,7 @@ import re
 import sys
 import unicodedata
 import xml.etree.ElementTree as ET
+from source_map import resolve, digest
 
 SVG = "http://www.w3.org/2000/svg"
 INK = "http://www.inkscape.org/namespaces/inkscape"
@@ -403,6 +404,8 @@ def layer(root, label, key):
 def link(parent, prefix, item):
     group = svg(parent, "g", id=f"{prefix}-{item['id']}",
                 data_evidence=" ".join(item.get("evidence", [])))
+    for field, locator in item.get("_cell", {}).items():
+        group.set("data-source-"+field.replace("_", "-"), locator)
     if item.get("uncertainty"):
         svg(group, "desc", item["uncertainty"])
     return group
@@ -492,7 +495,35 @@ def junction_label(item, routes, canvas, warnings):
     return candidates[0]
 
 
-def geometry(group, item, warnings, routes, canvas):
+def equipment_symbol(parent, item, x, y, color):
+    """Editable, non-scale category marks. No assumptions about internal construction."""
+    kind = item["kind"]
+    g = svg(parent, "g", id="symbol-"+item["id"], transform=f"translate({x:g} {y:g})",
+            fill="none", stroke=color, stroke_width=2, stroke_linejoin="round",
+            stroke_linecap="round", data_kind=kind)
+    if kind == "pump":
+        svg(g,"circle",cx=0,cy=0,r=13)
+        svg(g,"path",d="M-7 -9 L10 0 L-7 9 Z",fill=color)
+        svg(g,"path",d="M-20 0H-13 M13 0H20")
+    elif kind == "reservoir":
+        svg(g,"ellipse",cx=0,cy=-10,rx=13,ry=4)
+        svg(g,"path",d="M-13 -10V9 C-13 15 13 15 13 9V-10 M-13 0 C-13 6 13 6 13 0")
+    elif kind == "vessel":
+        svg(g,"rect",x=-15,y=-12,width=30,height=24,rx=4)
+        svg(g,"path",d="M-21 0H-15 M15 0H21")
+        svg(g,"circle",cx=0,cy=0,r=7)
+    elif kind == "sink":
+        svg(g,"path",d="M-20 -4 L-15 10 H15 L20 -4 M-12 5 H12")
+    elif kind == "sensor":
+        svg(g,"rect",x=-17,y=-13,width=34,height=23,rx=3)
+        svg(g,"path",d="M-12 -1 H-7 L-4 -7 L1 5 L6 -1 H12 M0 10V14 M-7 14 H7")
+    elif kind == "valve":
+        svg(g,"path",d="M-15 -8 L15 8 V-8 L-15 8 Z M0 0 V-13 M-7 -13 H7")
+    else:
+        raise ValueError("Unsupported symbol")
+
+
+def geometry(group, item, warnings, routes, canvas, symbols=False):
     x, y = item["at"]
     w, h = item["size"]
     kind = item["kind"]
@@ -516,6 +547,11 @@ def geometry(group, item, warnings, routes, canvas):
     if len(lines)*18 > h-13 or max(size_text(line, 15) for line in lines) > meaningful_width:
         warnings.append(f"{item['id']}: label may exceed its component")
     vertical = -6 if item.get("detail") else 0
+    if (item.get("symbol", symbols) and kind in {"pump","reservoir","vessel","sink","sensor","valve"}
+            and "step" not in item and not item.get("detail") and len(lines)==1
+            and h >= 72 and w >= 84 and not any(p.get("label") for p in item.get("ports", []))):
+        equipment_symbol(group, item, x, y-11, border)
+        vertical = 17
     if kind == "decision" and "step" in item:
         vertical += 7
     for i, text in enumerate(lines):
@@ -585,7 +621,8 @@ def render(spec, target):
             tw, th = other["size"]
             if abs(tx-x) < (w+tw)/2 and abs(ty-y) < (h+th)/2:
                 warnings.append(f"{key} / {other['id']}: overlapping component boxes")
-        geometry(link(parts, "component", item), item, warnings, routes.values(), (width, height))
+        geometry(link(parts, "component", item), item, warnings, routes.values(), (width, height),
+                 spec["mode"] == "apparatus" and spec.get("symbols", False))
         for port in item.get("ports", []):
             pxpy, normal = point_for_port(item, port["side"], port.get("offset", 0.5))
             px, py = pxpy
@@ -602,8 +639,10 @@ def render(spec, target):
     if spec.get("subtitle"):
         label(text_layer, 30, 70, spec["subtitle"], 14, "#4a6379")
     for key, edge in edges.items():
-        caption = edge.get("label") or edge.get("condition")
-        if edge.get("uncertainty") and edge["kind"] != "uncertain":
+        caption, condition = edge.get("label"), edge.get("condition")
+        if condition and condition != caption:
+            caption = f"{caption} ({condition})" if caption else condition
+        if edge.get("uncertainty"):
             caption = f"? {caption}" if caption else "?"
         if not caption:
             continue
@@ -679,12 +718,30 @@ def main():
     parser.add_argument("input", type=Path)
     parser.add_argument("svg", type=Path)
     parser.add_argument("--report", type=Path, required=True)
+    parser.add_argument("--export", action="store_true", help="Export PDF and PNG from the same SVG")
+    parser.add_argument("--dpi", type=int, default=300)
+    parser.add_argument("--width-px", type=int)
     args = parser.parse_args()
     if len({value.resolve() for value in (args.input, args.svg, args.report)}) != 3:
         parser.error("Use distinct input, SVG and report paths")
     try:
         spec = json.loads(args.input.read_text(encoding="utf-8-sig"))
+        outputs = [args.svg, args.report]
+        if args.export:
+            outputs.extend(args.svg.with_suffix(ext) for ext in (".png", ".pdf"))
+        reserved = {p.resolve() for p in outputs}
+        if len(reserved) != len(outputs) or args.input.resolve() in reserved:
+            raise ValueError("Use distinct input and artifact paths")
+        origin = resolve(spec, args.input, reserved)
         result = render(spec, args.svg)
+        result["source_checks"] = origin
+        result["svg_sha256"] = digest(args.svg)
+        result["warnings"].extend(origin["warnings"])
+        if args.export:
+            from artifact import render_svg
+            export = render_svg(args.svg, args.svg, args.dpi, args.width_px, "auto", [])
+            result["export"] = export
+            result["warnings"].extend(export.get("warnings", []))
         args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(json.dumps(result, indent=2, ensure_ascii=False)+"\n", encoding="utf-8")
         for problem in result["warnings"]:

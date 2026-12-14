@@ -1,0 +1,5 @@
+id,from,to,kind,direction
+feed-to-pump,feed/feed,pump/in,material,forward
+pump-to-cell,pump/out,cell/in,material,forward
+cell-to-tray,cell/drain,tray/in,material,forward
+cell-to-readout,cell/signal,reader/signal,signal,forward

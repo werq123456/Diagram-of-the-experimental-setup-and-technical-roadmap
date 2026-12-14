@@ -222,6 +222,10 @@ def main() -> int:
              "--intake-json", str(intake_dir / "intake_report.json"), "--out", str(res_json)])
         res_data = json.loads(res_json.read_text(encoding="utf-8"))
         assert res_data["contract_check"]["all_verified"] is True
+        src = json.loads(app_rep_json.read_text(encoding="utf-8"))
+        assert len(src["source_checks"]["cells"]) == 16
+        assert res_data["diagram_summary"]["components_total"] == len(src["components"]) > 0
+        assert res_data["diagram_summary"]["connections_total"] == len(src["connections"]) > 0
         summary["5_contract_and_packaging"] = {"status": "PASS", "contract_all_verified": True}
 
         if args.save_preview_dir:
