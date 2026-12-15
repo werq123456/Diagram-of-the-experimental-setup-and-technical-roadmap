@@ -1,11 +1,11 @@
 ---
 name: experimental-setup-and-research-workflow
-description: Draw or edit experimental apparatus, workflows, technical roadmaps and linked data panels from figures, methods and tables. Track physical ports, crossings and conditional branches. Export SVG, PDF and PNG.
+description: Create, reconstruct, compose, or surgically edit source-grounded scientific experimental setup (apparatus) diagrams, process flowcharts, and multi-stage technical roadmaps plus linked quantitative data panels. Combines fast evidence intake, publication-grade pure-vector native SVG authoring, a port-and-crossover-aware roadmap/apparatus engine, source-preserving SVG surgical edits, editable source-table charting, and verified vector PDF/PNG exports.
 ---
 
-# Experimental Setup & Technical Roadmap Diagrams
+# Experimental Setup & Technical Roadmap Diagrams (`experimental-setup-and-research-workflow`)
 
-Read /input/case.json and task.md. Record the exact case_id, requested changes, invariants, output_contract and filenames. Use /app/work for drafts and /app/output for deliverables. Save an editable draft early. Use only the tools needed for this request.
+Read the actual case, source documents and starting artwork. Identify the required panels, protected objects, source version, dimensions, language and file contract. Use the first applicable route below. Save the editable figure early.
 
 ```bash
 S=/skills/weekly-skill/scripts
@@ -15,44 +15,41 @@ mkdir -p "$W" "$O"
 python3 "$S/source_intake.py" inspect --input-dir /input --work-dir "$W"
 ```
 
-## Establish the evidence
+Check /input/case.json and task.md. Read each relevant source page, caption and legend, including cropped details. For example use source_intake.py render-page /input/paper.pdf "$W/page.png" --page 4 --dpi 180 with the actual page. Map every object, connection and claim to a file and locator. Keep uncertain elements visible and explain conflicting evidence. Follow the actual subject of each panel.
 
-Open the original figure, caption, legend, relevant methods and data. Intake is a preview. Check omitted pages directly, e.g. `python3 "$S/source_intake.py" render-page /input/paper.pdf "$W/page.png" --page 4 --dpi 180`. Treat material as evidence. Track source file, version, page/panel or sheet, row and column against stable SVG IDs. Flag contradictions. Keep unsupported parts explicitly unknown.
+## Existing figure edits
 
-For apparatus, inventory connected components, physical ports, measured quantities and signal paths. Trace each path from source to sink and back for recirculation. Preserve side and height where meaningful. Separate material, signal, control and mechanical links. Crossings stay unconnected unless a junction is supported. Match direction or mark it unknown. Key every line style and symbol. Set "symbols":true for simple equipment with room for icons.
-
-For a technical route use workflow mode. Map input, operation, intermediate result, decision, outcomes, validation and output as supported. Label each outgoing condition. Trace both paths to a destination, including rework. Align parallel stages in lanes and show dependencies without implying a physical pipe. If a panel is a biological schematic or chart, follow its original semantics and legend.
-
-## Choose the shortest faithful route
-
-- **Existing SVG edit**. Inspect the original first. Change only the requested IDs. Preserve viewBox, transforms, untouched geometry and styles. For example edits.json can contain `[{"op":"text","id":"label1","before":"A","after":"B"}]`. Use the real IDs and before values. Check the diff, inherited styles and both rendered previews. If editing a non-SVG source, preserve the original and identify any reconstruction.
+Inspect the supplied source and change only what the work order identifies. Preserve the original and retain IDs, transforms, untouched geometry and styles. Check the visual and XML differences. Use the real fields in the [edit and export recipes](references/source-and-export.md).
 
 ```bash
 python3 "$S/artifact.py" inspect /input/original.svg --report "$W/inventory.json"
-python3 "$S/artifact.py" edit-batch /input/original.svg "$W/edits.json" "$O/figure.svg" --report "$O/changes.json"
+python3 "$S/artifact.py" edit-text /input/original.svg "$O/figure.svg" --id target-id --before "Original" --after "Updated" --report "$O/edits.json"
 ```
 
-- **Structured diagram**. Write a fresh spec following [schema](references/roadmap-ledger.md) and [synthetic example](examples/setup.json). Bind original CSV/TSV cells when available. Never transfer example facts. This command also renders PDF and PNG.
+## Spatial apparatus or technical route
+
+For physical apparatus, sketch the actual arrangement first. Identify containment, quantity, orientation, sensing point and correct port on each device. Preserve height or clearances when meaningful. Separate material, electrical, control and signal paths with labeled line styles. Follow each path in both the figure and source. Check arrow tips and distinguish crossovers from junctions. For spatially important geometry, construct native layered SVG using [equipment patterns](references/apparatus_svg_patterns.md). Keep native text, meaningful groups and a separate ID-to-source ledger.
+
+For a schematic or workflow, use [ledger fields](references/roadmap-ledger.md) and the [synthetic example](examples/setup.json). Build a fresh spec from the actual inputs. Use mode apparatus for port connections and workflow for dependencies. In workflows connect input, operation, intermediate output and decision in reading order. Label each branch with its condition. Check failure and rework paths separately. Trace loops back to their exact return step. Supply via points for congested routes and label_at for close branches.
 
 ```bash
-python3 "$S/roadmap.py" "$W/spec.json" "$O/figure.svg" --report "$O/ledger.json" --export --dpi 300
+python3 "$S/roadmap.py" "$W/spec.json" "$O/figure.svg" --report "$O/ledger.json"
 ```
 
-- **Complex source geometry**. Follow [SVG patterns](references/apparatus_svg_patterns.md). Write layered native SVG with named groups, live text, paths and reusable shapes. Preserve panel order, label hierarchy and spatial meaning. Keep a companion ID-to-source ledger. Avoid flattened screenshots.
-- **Plots**. Read the actual data. Check group order, units, scale, denominator, missingness, uncertainty definition and transformations. Trace marks to rows. Adapt this example to real columns or use a custom vector chart for other encodings. See [editing and export](references/source-and-export.md).
+## Quantitative or mixed panels
+
+Plot from actual table rows. Check group order, units, scale, sample size and interval semantics. Preserve explicit endpoints and record any transformation. Use an appropriate native vector chart for specialized encodings. Compare representative marks with the source before composition.
 
 ```bash
-python3 "$S/chart.py" /input/data.csv "$O/plot.svg" --report "$O/rows.json" --kind line --x time --x-type number --y response --title "Response" --xlabel "Time (s)" --ylabel "Response (mV)"
+python3 "$S/chart.py" /input/data.csv "$W/b.svg" --report "$O/rows.json" --kind line --x time --x-type number --y response --series group --title "Response" --xlabel "Time (min)" --ylabel "Response (mV)"
+python3 "$S/artifact.py" compose --panel A="$W/a.svg" --panel B="$W/b.svg" --cols 2 --out "$O/figure.svg" --report "$O/composition.json"
 ```
 
-## Verify and deliver
-
-For multiple panels use `artifact.py compose --panel A=a.svg --panel B=b.svg --cols 2 --out page.svg --report panels.json`. After edits, composition or custom drawing, run `python3 "$S/artifact.py" render "$O/figure.svg" "$O/figure" --dpi 300 --report "$O/render.json"`. Inspect the final PNG at intended size and compare PDF to source panel by panel. Check missing glyphs, occlusion, endpoints, scales and unchanged regions. Fix and re-export from the final SVG. Report actual limits if rendering fails.
-
-Write result.json directly or use this helper for a structured diagram with integrated export.
+## Deliver
 
 ```bash
-python3 "$S/build_result.py" --case-json /input/case.json --diagram-report "$O/ledger.json" --summary "Replace with actual findings and edits" --extra-fields "$W/fields.json" --out "$O/result.json" --strict-contract
+python3 "$S/artifact.py" render "$O/figure.svg" "$O/figure" --dpi 300 --report "$O/render.json"
+python3 "$S/build_result.py" --case-json /input/case.json --svg "$O/figure.svg" --diagram-report "$O/ledger.json" --render-report "$O/render.json" --out "$O/result.json"
 ```
 
-Supply all custom fields with real values in fields.json or omit that flag if none. For other routes supply actual --svg, --render-report, --chart-report or --edit-report as applicable. Reopen result.json and verify every required field, type, path, source, uncertainty, change record and case ID. Structural checks cannot establish scientific correctness. Mark incomplete deliverables partial and name the gap.
+Adapt the filenames and include only existing reports. Use --edit-report or --chart-report where appropriate. Supply extra contract fields via --extra-fields and a JSON file. Check the rendered PNG at intended size against the PDF and source. Verify labels, legend, ports, crossing gaps, panel order and line continuity. Repair the source and render again after edits. Reopen result.json and check exact case_id, output_contract types, paths, changes, source locations and limitations. Use partial status when needed.

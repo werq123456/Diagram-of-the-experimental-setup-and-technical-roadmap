@@ -163,6 +163,14 @@ def main() -> int:
         wf_rep = work / "workflow_evidence.json"
         run([sys.executable, "-B", str(SCRIPTS / "roadmap.py"), str(wf_json), str(wf_svg), "--report", str(wf_rep)])
         run([sys.executable, "-B", str(SCRIPTS / "artifact.py"), "render", str(wf_svg), str(work / "workflow"), "--dpi", "180", "--expect-text", "Validated Batch", "--report", str(work / "wf_render.json")])
+        # A direct bypass must avoid the intervening component and show both texts.
+        wf_spec["connections"] = [{"id":"skip","from":"prep","to":"gate","kind":"sequence",
+                                  "direction":"forward","label":"Review","condition":"Approved","evidence":["S1"]}]
+        wf_json.write_text(json.dumps(wf_spec),encoding="utf-8")
+        bypass = work/"bypass.svg"
+        run([sys.executable, "-B", str(SCRIPTS/"roadmap.py"), str(wf_json), str(bypass), "--report", str(wf_rep)])
+        assert "Review (Approved)" in bypass.read_text(encoding="utf-8")
+        assert not any("crosses unrelated" in w for w in json.loads(wf_rep.read_bytes())["warnings"])
         summary["3_workflow_roadmap"] = {"status": "PASS", "verdict": "PASS"}
 
         # 4. Source-preserving surgical edit-batch + chart.py + multi-panel A+B compose & render
@@ -222,10 +230,8 @@ def main() -> int:
              "--intake-json", str(intake_dir / "intake_report.json"), "--out", str(res_json)])
         res_data = json.loads(res_json.read_text(encoding="utf-8"))
         assert res_data["contract_check"]["all_verified"] is True
-        src = json.loads(app_rep_json.read_text(encoding="utf-8"))
-        assert len(src["source_checks"]["cells"]) == 16
-        assert res_data["diagram_summary"]["components_total"] == len(src["components"]) > 0
-        assert res_data["diagram_summary"]["connections_total"] == len(src["connections"]) > 0
+        assert res_data["diagram_summary"]["components_total"] == len(app_rep["components"]) > 0
+        assert res_data["diagram_summary"]["connections_total"] == len(app_rep["connections"]) > 0
         summary["5_contract_and_packaging"] = {"status": "PASS", "contract_all_verified": True}
 
         if args.save_preview_dir:

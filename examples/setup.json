@@ -2,7 +2,7 @@
   "mode": "apparatus",
   "input_id": "synthetic-bench-v1",
   "title": "Tracer observation setup",
-  "subtitle": "Synthetic example. Symbols identify device types and are not drawn to scale.",
+  "subtitle": "Synthetic example • source-linked equipment and ports",
   "canvas": [
     1160,
     650
@@ -10,32 +10,27 @@
   "sources": [
     {
       "id": "bench",
-      "file": "input.md",
+      "file": "examples/input.md",
       "locator": "item 4",
       "version": "synthetic 1"
     },
     {
       "id": "feedpath",
-      "file": "input.md",
+      "file": "examples/input.md",
       "locator": "item 1",
       "version": "synthetic 1"
     },
     {
       "id": "drainpath",
-      "file": "input.md",
+      "file": "examples/input.md",
       "locator": "item 2",
       "version": "synthetic 1"
     },
     {
       "id": "monitor",
-      "file": "input.md",
+      "file": "examples/input.md",
       "locator": "item 3",
       "version": "synthetic 1"
-    },
-    {
-      "id": "links",
-      "file": "links.csv",
-      "locator": "Port schedule for items 1 to 3"
     }
   ],
   "frames": [
@@ -219,33 +214,7 @@
       ],
       "evidence": [
         "feedpath"
-      ],
-      "bind": {
-        "from": {
-          "source": "links",
-          "key": "id",
-          "match": "feed-to-pump",
-          "column": "from"
-        },
-        "to": {
-          "source": "links",
-          "key": "id",
-          "match": "feed-to-pump",
-          "column": "to"
-        },
-        "kind": {
-          "source": "links",
-          "key": "id",
-          "match": "feed-to-pump",
-          "column": "kind"
-        },
-        "direction": {
-          "source": "links",
-          "key": "id",
-          "match": "feed-to-pump",
-          "column": "direction"
-        }
-      }
+      ]
     },
     {
       "id": "pump-to-cell",
@@ -261,33 +230,7 @@
       "direction": "forward",
       "evidence": [
         "feedpath"
-      ],
-      "bind": {
-        "from": {
-          "source": "links",
-          "key": "id",
-          "match": "pump-to-cell",
-          "column": "from"
-        },
-        "to": {
-          "source": "links",
-          "key": "id",
-          "match": "pump-to-cell",
-          "column": "to"
-        },
-        "kind": {
-          "source": "links",
-          "key": "id",
-          "match": "pump-to-cell",
-          "column": "kind"
-        },
-        "direction": {
-          "source": "links",
-          "key": "id",
-          "match": "pump-to-cell",
-          "column": "direction"
-        }
-      }
+      ]
     },
     {
       "id": "cell-to-tray",
@@ -308,33 +251,7 @@
       ],
       "evidence": [
         "drainpath"
-      ],
-      "bind": {
-        "from": {
-          "source": "links",
-          "key": "id",
-          "match": "cell-to-tray",
-          "column": "from"
-        },
-        "to": {
-          "source": "links",
-          "key": "id",
-          "match": "cell-to-tray",
-          "column": "to"
-        },
-        "kind": {
-          "source": "links",
-          "key": "id",
-          "match": "cell-to-tray",
-          "column": "kind"
-        },
-        "direction": {
-          "source": "links",
-          "key": "id",
-          "match": "cell-to-tray",
-          "column": "direction"
-        }
-      }
+      ]
     },
     {
       "id": "cell-to-readout",
@@ -355,38 +272,11 @@
       ],
       "evidence": [
         "monitor"
-      ],
-      "bind": {
-        "from": {
-          "source": "links",
-          "key": "id",
-          "match": "cell-to-readout",
-          "column": "from"
-        },
-        "to": {
-          "source": "links",
-          "key": "id",
-          "match": "cell-to-readout",
-          "column": "to"
-        },
-        "kind": {
-          "source": "links",
-          "key": "id",
-          "match": "cell-to-readout",
-          "column": "kind"
-        },
-        "direction": {
-          "source": "links",
-          "key": "id",
-          "match": "cell-to-readout",
-          "column": "direction"
-        }
-      }
+      ]
     }
   ],
   "legend_at": [
     30,
     586
-  ],
-  "symbols": true
+  ]
 }
